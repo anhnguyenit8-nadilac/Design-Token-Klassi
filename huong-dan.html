@@ -1,0 +1,1012 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Hướng dẫn Klassi Tokens</title>
+<style>
+  :root {
+    --bg: #ffffff; --fg: #0a0a0a; --muted: #f5f5f5; --muted-fg: #737373; --line: #e5e5e5;
+    --brand: #2a7959; --brand-soft: #edf8f3; --code-bg: #f5f5f5; --warn-bg: #fffbeb; --warn-line: #fcd34d;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+      --brand: #86c6ac; --brand-soft: #143e2d55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+    }
+  }
+  :root[data-theme="dark"] {
+    --bg: #0a0a0a; --fg: #fafafa; --muted: #171717; --muted-fg: #a3a3a3; --line: #262626;
+    --brand: #86c6ac; --brand-soft: #143e2d55; --code-bg: #171717; --warn-bg: #451a0355; --warn-line: #92400e;
+  }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: var(--bg); color: var(--fg); font: 15px/1.65 ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; }
+  a { color: var(--brand); }
+  code, pre, kbd { font-family: ui-monospace, SFMono-Regular, Menlo, monospace; font-size: 13px; }
+  code { background: var(--code-bg); padding: 1px 5px; border-radius: 5px; }
+  pre { background: var(--code-bg); border: 1px solid var(--line); border-radius: 10px; padding: 12px 14px; overflow: auto; line-height: 1.5; }
+  pre code { background: none; padding: 0; }
+  kbd { border: 1px solid var(--line); border-bottom-width: 2px; border-radius: 5px; padding: 0 5px; }
+
+  .layout { display: grid; grid-template-columns: 220px minmax(0, 1fr); gap: 40px; max-width: 1120px; margin: 0 auto; padding: 32px 16px 80px; }
+  nav.toc { position: sticky; top: 24px; align-self: start; font-size: 14px; }
+  nav.toc b { display: block; margin-bottom: 8px; }
+  nav.toc a { display: block; color: var(--muted-fg); text-decoration: none; padding: 3px 0 3px 10px; border-left: 2px solid var(--line); }
+  nav.toc a:hover { color: var(--fg); border-color: var(--brand); }
+  header.hero { border-bottom: 1px solid var(--line); padding-bottom: 20px; margin-bottom: 8px; }
+  header.hero h1 { font-size: 30px; line-height: 1.2; margin: 0 0 8px; }
+  header.hero p { margin: 0; color: var(--muted-fg); }
+  .meta { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+  .chip { font-size: 12px; border: 1px solid var(--line); border-radius: 999px; padding: 2px 10px; color: var(--muted-fg); }
+  h2 { font-size: 21px; margin: 44px 0 10px; scroll-margin-top: 16px; }
+  h3 { font-size: 16px; margin: 24px 0 6px; }
+  ol, ul { padding-left: 22px; }
+  li { margin: 4px 0; }
+  table { width: 100%; border-collapse: collapse; font-size: 14px; margin: 10px 0; }
+  th, td { text-align: left; padding: 7px 10px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  th { color: var(--muted-fg); font-weight: 600; font-size: 13px; }
+  .table-wrap { overflow-x: auto; }
+  .note { border: 1px solid var(--warn-line); background: var(--warn-bg); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .tip { border: 1px solid var(--line); background: var(--brand-soft); border-radius: 10px; padding: 10px 14px; margin: 12px 0; }
+  .sw { display: inline-block; width: 18px; height: 18px; border-radius: 5px; border: 1px solid var(--line); vertical-align: middle; margin-right: 6px; }
+  .theme-toggle { position: fixed; top: 12px; right: 12px; background: var(--bg); color: var(--fg); border: 1px solid var(--line); border-radius: 999px; padding: 4px 12px; cursor: pointer; font: inherit; font-size: 13px; }
+
+  /* demo component — dùng đúng biến shadcn của preset */
+  .demo { border: 1px solid var(--line); border-radius: 12px; padding: 18px; display: grid; gap: 14px; margin: 12px 0; }
+  .demo-pane { background: var(--background); color: var(--foreground); font-family: var(--font-sans); border-radius: 10px; padding: 16px; display: grid; gap: 14px; border: 1px solid var(--line); }
+  .demo-row { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; }
+  .demo-row.top { align-items: flex-start; }
+  .demo-label { font-size: 12px; color: var(--muted-fg); margin-bottom: -8px; }
+  .d-btn { min-height: 40px; padding: 8px 16px; border-radius: var(--radius-md); border: 1px solid transparent; font: 700 14px/1 var(--font-sans); background: var(--primary); color: var(--primary-foreground); display: inline-flex; align-items: center; }
+  .d-btn.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-btn.outline { background: var(--background); color: var(--foreground); border-color: var(--border); }
+  .d-btn.ghost { background: transparent; color: var(--foreground); }
+  .d-btn.destructive { background: var(--destructive); color: #fff; }
+  .d-badge { min-height: 24px; padding: 2px 10px; border-radius: var(--radius-4xl); font: 700 12px/22px var(--font-sans); background: var(--primary); color: var(--primary-foreground); border: 1px solid transparent; }
+  .d-badge.secondary { background: var(--secondary); color: var(--secondary-foreground); }
+  .d-badge.outline { background: transparent; color: var(--foreground); border-color: var(--border); }
+  .d-badge.destructive { background: var(--destructive); color: #fff; }
+  .d-badge.success { background: var(--success); color: var(--success-foreground); }
+  .d-badge.warning { background: var(--warning); color: var(--warning-foreground); }
+  .d-input { width: 200px; min-height: 40px; padding: 0 12px; display: inline-flex; align-items: center; border-radius: var(--radius-md); border: 1px solid var(--input); color: var(--muted-foreground); font: 14px/20px var(--font-sans); }
+  .d-input.focus { border: 2px solid var(--ring); }
+  .d-input.invalid { border: 2px solid var(--destructive); }
+  .d-switch { width: 36px; height: 20px; border-radius: 999px; background: var(--input); position: relative; }
+  .d-switch.on { background: var(--primary); }
+  .d-switch::after { content: ""; position: absolute; top: 2px; left: 2px; width: 16px; height: 16px; border-radius: 50%; background: var(--background); }
+  .d-switch.on::after { left: 18px; }
+  .d-check { width: 16px; height: 16px; border-radius: 4px; border: 1px solid var(--input); }
+  .d-check.on { background: var(--primary); border-color: var(--primary); }
+  .d-card { width: 300px; background: var(--card); color: var(--card-foreground); border: 1px solid var(--border); border-radius: var(--radius-xl); padding: 20px; display: grid; gap: 14px; }
+  .d-card b { font: 500 18px/1.4 var(--font-heading); }
+  .d-card small { color: var(--muted-foreground); font-size: 14px; }
+  .d-card .slot { border: 1px dashed var(--border); border-radius: var(--radius-md); padding: 14px; text-align: center; color: var(--muted-foreground); font-size: 13px; }
+  .d-alert { width: 300px; border: 1px solid var(--border); background: var(--card); border-radius: var(--radius-lg); padding: 10px 14px; font-size: 14px; }
+  .d-alert b { display: block; }
+  .d-alert span { color: var(--muted-foreground); }
+  .d-alert.destructive, .d-alert.destructive span { color: var(--destructive); }
+
+  @media (max-width: 800px) {
+    .layout { grid-template-columns: 1fr; gap: 0; }
+    nav.toc { position: static; margin-bottom: 16px; }
+  }
+</style>
+</head>
+<body>
+<button class="theme-toggle" id="theme-toggle" type="button">Sáng / Tối</button>
+<div class="layout">
+  <nav class="toc" aria-label="Mục lục">
+    <b>Mục lục</b>
+    <a href="#tong-quan">1. Tổng quan</a>
+    <a href="#cai-dat">2. Cài plugin Figma</a>
+    <a href="#preset">3. Chọn preset</a>
+    <a href="#apply">4. Apply to Figma</a>
+    <a href="#components">5. Components</a>
+    <a href="#code">6. Dùng trong code</a>
+    <a href="#tokens">7. Bảng token</a>
+    <a href="#build">8. Build &amp; mở rộng</a>
+    <a href="#loi">9. Xử lý lỗi</a>
+  </nav>
+
+  <main>
+    <header class="hero">
+      <h1>Klassi Design Tokens</h1>
+      <p>Tailwind CSS v4 + shadcn/ui — biến màu, bo góc, typography, preset và component Figma dùng chung một nguồn.</p>
+      <div class="meta"><span class="chip" id="preset-chip"></span><span class="chip">Light / Dark</span><span class="chip" id="comp-chip"></span><span class="chip">15 text style</span></div>
+    </header>
+
+    <h2 id="tong-quan">1. Tổng quan</h2>
+    <p>Mọi thứ sinh từ <code>src/engine.js</code>. Tên biến theo <a href="https://ui.shadcn.com/docs/theming">shadcn/ui theming</a>, nên code React dùng component shadcn và file Figma dùng cùng tên: <code>primary</code>, <code>muted-foreground</code>, <code>radius-lg</code>…</p>
+    <div class="table-wrap"><table>
+      <tr><th>File</th><th>Dùng cho</th></tr>
+      <tr><td><code>figma-plugin/</code></td><td>Plugin Figma: chọn preset, tạo variables, text styles, components</td></tr>
+      <tr><td><code>figma-plugin/ui.html</code></td><td>Mở thẳng bằng trình duyệt để chọn preset / lấy code, không cần Figma</td></tr>
+      <tr><td><code>globals.css</code></td><td>Copy vào <code>app/globals.css</code> của project Next.js + shadcn</td></tr>
+      <tr><td><code>klassi-tokens-studio.json</code></td><td>Plugin Tokens Studio for Figma</td></tr>
+      <tr><td><code>klassi-variables-dtcg.json</code></td><td>Chuẩn W3C DTCG (Style Dictionary…)</td></tr>
+      <tr><td><code>build.js</code></td><td>Sinh lại toàn bộ file trên — <code>node build.js</code></td></tr>
+    </table></div>
+
+    <h2 id="cai-dat">2. Cài plugin Figma</h2>
+    <div class="note">Plugin đang phát triển chỉ chạy trên <b>Figma Desktop</b>, không chạy trên trình duyệt.</div>
+    <ol>
+      <li>Mở Figma Desktop, mở một file Design. Lần đầu nên <b>duplicate file thật</b> ra bản test.</li>
+      <li>Menu <b>Plugins → Development → Import plugin from manifest…</b></li>
+      <li>Chọn <code>figma-tokens/figma-plugin/manifest.json</code>.</li>
+      <li>Chạy: <b>Plugins → Development → Klassi Design Tokens</b>. Lần sau bấm <kbd>⌘</kbd> <kbd>⌥</kbd> <kbd>P</kbd> để chạy lại.</li>
+    </ol>
+    <p>Chỉ cần import một lần. Khi sửa code, chạy <code>node build.js</code> rồi chạy lại plugin.</p>
+
+    <h2 id="preset">3. Chọn preset</h2>
+    <p>Giống <a href="https://ui.shadcn.com/create">ui.shadcn.com/create</a>: bên trái chọn cấu hình, bên phải xem trước, có nút chuyển Light / Dark.</p>
+    <div class="table-wrap"><table>
+      <tr><th>Mục</th><th>Ý nghĩa</th></tr>
+      <tr><td>Base Color</td><td>Thang xám cho nền, chữ, viền: <b>Warm</b> (xám ấm Klassi, nền canvas #FAF7F2), Neutral, Zinc, Slate, Gray, Stone</td></tr>
+      <tr><td>Theme</td><td>Màu <code>primary</code> và <code>ring</code>. <b>Klassi</b> = #2A7959; <b>Market</b> = #1CB0F6 (tìm giáo viên); <b>AI</b> = #7C64C4; Foundation / Heritage / Sunrise / Spectrum / Horizon / Atelier = theme trang trung tâm; <b>Base</b> = dùng chính màu xám (giống shadcn mặc định)</td></tr>
+      <tr><td>Chart Color</td><td><code>chart-1…5</code>: <b>Klassi Brand</b> (xanh Klassi, Market, AI, Warning, Danger), một màu 5 sắc độ, hoặc <b>Multi</b> (bảng nhiều màu của shadcn)</td></tr>
+      <tr><td>Heading / Font</td><td><code>font-heading</code> và <code>font-sans</code>. Heading = Inherit nghĩa là dùng chung font body</td></tr>
+      <tr><td>Radius</td><td><code>--radius</code> gốc: None, Small, Default, Medium, Large. Kèm tên bo góc Klassi: <code>rounded-control</code> (10px), <code>rounded-button</code> / <code>rounded-card</code> (18px), <code>rounded-panel</code> (28px) ở Default</td></tr>
+    </table></div>
+    <div class="table-wrap"><table>
+      <tr><th>Nút</th><th>Chức năng</th></tr>
+      <tr><td><code>--preset xxxx</code></td><td>Bấm để copy mã preset. Mã ghi lại toàn bộ lựa chọn.</td></tr>
+      <tr><td>Open Preset</td><td>Dán mã (<code>a3Xry</code>, <code>--preset a3Xry</code> hoặc link có <code>?preset=</code>) để mở lại cấu hình</td></tr>
+      <tr><td>Shuffle</td><td>Chọn ngẫu nhiên mọi mục</td></tr>
+      <tr><td>Get Code</td><td>Xem / copy / tải <code>globals.css</code>, Tokens Studio, DTCG của preset đang chọn</td></tr>
+      <tr><td>Apply to Figma</td><td>Chỉ có khi chạy trong Figma — xem mục 4</td></tr>
+    </table></div>
+    <div class="tip">Chia sẻ preset cho đồng nghiệp: gửi mã preset. Người nhận bấm <b>Open Preset</b> và dán vào là ra đúng cấu hình.</div>
+
+    <h2 id="apply">4. Apply to Figma</h2>
+    <p>Bấm <b>Apply to Figma</b>, plugin tạo hoặc cập nhật:</p>
+    <div class="table-wrap"><table>
+      <tr><th>Thành phần</th><th>Nội dung</th></tr>
+      <tr><td>Collection <b>Global</b></td><td>Primitives: <code>color/&lt;palette&gt;/&lt;step&gt;</code>, <code>radius/base…4xl</code>, <code>font/sans|heading</code>, <code>text/&lt;tên&gt;/size|line-height</code></td></tr>
+      <tr><td>Collection <b>Semantic</b></td><td>Tên shadcn (<code>background</code>, <code>primary</code>, <code>chart-1</code>, <code>sidebar-*</code>…), 2 mode <b>Light / Dark</b>, tham chiếu sang Global</td></tr>
+      <tr><td>Text styles</td><td>Heading/H1…H5, Subtitle/S1–S2, Body/B1…B4, Label/Giant…Tiny</td></tr>
+      <tr><td>Trang <b>Components</b></td><td>Toàn bộ component shadcn/ui (mục 5). Mỗi nhóm nằm trong một frame nền trắng <b>Section / &lt;nhóm&gt;</b> có tiêu đề và nhãn tên từng component, kèm 2 frame <b>Preview / Light</b>, <b>Preview / Dark</b></td></tr>
+    </table></div>
+    <h3>Các tuỳ chọn dưới nút Apply</h3>
+    <div class="table-wrap"><table>
+      <tr><th>Tuỳ chọn</th><th>Mặc định</th><th>Tác dụng</th></tr>
+      <tr><td>Tạo component</td><td>Bật</td><td>Tạo component còn thiếu trên trang Components. Component đã có được <b>giữ nguyên</b>; màu vẫn đổi theo preset vì đã gắn vào biến.</td></tr>
+      <tr><td>Tạo lại component đã có</td><td>Tắt</td><td>Xoá và vẽ lại component. Chỉ bật khi plugin có bản component mới. <b>Instance đang dùng trong thiết kế sẽ bị tách khỏi component.</b></td></tr>
+      <tr><td>Xoá variable cũ không còn dùng</td><td>Tắt</td><td>Xoá biến không có trong preset hiện tại. Đổi layer sang biến mới trước khi bật.</td></tr>
+    </table></div>
+    <h3>Kiểm tra sau khi Apply</h3>
+    <ul>
+      <li><b>Variables:</b> bỏ chọn layer → panel phải → <b>Local variables</b>.</li>
+      <li><b>Đổi Light/Dark:</b> chọn frame → panel Layer → icon mode → đổi <code>Semantic</code> sang Dark.</li>
+      <li><b>Dev Mode</b> (<kbd>Shift</kbd> <kbd>D</kbd>): phần code hiện <code>var(--primary)</code>, <code>var(--radius-lg)</code>.</li>
+      <li><b>Cảnh báo:</b> <b>Plugins → Development → Show/Hide console</b>.</li>
+    </ul>
+
+    <h2 id="components">5. Components</h2>
+    <p>Mọi màu và bo góc đều gắn vào biến Semantic / radius, nên đổi preset hoặc mode thì component đổi theo, không cần vẽ lại. Bản xem trước dưới đây dùng preset <span id="preset-inline"></span>.</p>
+    <p>Nhóm <b>Building blocks</b> là các khối nhỏ (Icon, Menu Item, Tabs Trigger…) mà các component lớn dùng lại qua instance. Đổi Building block thì mọi nơi dùng nó đổi theo.</p>
+    <div class="table-wrap"><table id="comp-table"><tr><th>Component</th><th>Properties / nội dung</th></tr></table></div>
+
+    <div class="demo" id="demo">
+      <div class="demo-label">Light</div>
+      <div class="demo-pane" data-mode="light"></div>
+      <div class="demo-label">Dark</div>
+      <div class="demo-pane" data-mode="dark"></div>
+    </div>
+    <div class="tip">Icon trong Button, Menu Item, Sidebar Menu Button, Toggle, Alert đổi qua property <b>Icon</b> (instance swap) — chọn bất kỳ icon nào trong set <b>Icon</b>. Kéo instance từ panel <b>Assets</b>. Muốn một vùng thiết kế hiển thị Dark: chọn frame cha, đổi mode collection <code>Semantic</code> sang Dark. Mọi instance bên trong đổi theo.</div>
+
+    <h2 id="code">6. Dùng trong code</h2>
+    <ol>
+      <li>Tạo project shadcn: <code>npx shadcn@latest init</code>.</li>
+      <li>Thay nội dung <code>app/globals.css</code> bằng <code>globals.css</code> (hoặc nút <b>Get Code</b> trong plugin).</li>
+      <li>Thêm component: <code>npx shadcn@latest add button badge input label switch checkbox card alert</code>.</li>
+      <li>Font Be Vietnam Pro có trên Google Fonts (globals.css đã <code>@import</code>); với Next.js nên dùng <code>next/font/google</code> như app Klassi.</li>
+    </ol>
+    <pre><code>&lt;Button&gt;Lưu&lt;/Button&gt;
+&lt;Button variant="outline" size="sm"&gt;Huỷ&lt;/Button&gt;
+&lt;Badge className="bg-success text-success-foreground"&gt;Đã giao&lt;/Badge&gt;
+
+&lt;div className="rounded-xl border bg-card p-6 text-card-foreground"&gt;
+  &lt;h2 className="font-heading text-h5"&gt;Tồn kho&lt;/h2&gt;
+  &lt;p className="text-b2 text-muted-foreground"&gt;Cập nhật 5 phút trước&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+    <p>Dark mode: thêm class <code>dark</code> vào <code>&lt;html&gt;</code> (ví dụ dùng <code>next-themes</code> với <code>attribute="class"</code>).</p>
+
+    <h2 id="tokens">7. Bảng token</h2>
+    <h3>Màu (Semantic)</h3>
+    <div class="table-wrap"><table id="color-table"><tr><th>Biến CSS / Figma</th><th>Tailwind</th><th>Light</th><th>Dark</th></tr></table></div>
+    <h3>Bo góc</h3>
+    <div class="table-wrap"><table id="radius-table"><tr><th>Tailwind</th><th>Công thức</th><th>Giá trị</th></tr></table></div>
+    <h3>Typography</h3>
+    <div class="table-wrap"><table id="type-table"><tr><th>Tailwind</th><th>Figma style</th><th>Size / Line</th><th>Weight</th><th>Font</th></tr></table></div>
+
+    <h2 id="build">8. Build &amp; mở rộng</h2>
+    <pre><code>node build.js                  # preset mặc định
+node build.js --preset a3TFW   # preset bất kỳ</code></pre>
+    <ul>
+      <li>Sửa giao diện plugin: sửa <code>figma-plugin/ui.template.html</code>, không sửa <code>ui.html</code> (file này được sinh lại).</li>
+      <li>Sửa file hướng dẫn này: sửa <code>docs/huong-dan.template.html</code>.</li>
+      <li>Thêm màu, font, radius vào preset: thêm vào <b>cuối</b> mảng tương ứng trong <code>src/engine.js</code>.</li>
+    </ul>
+    <div class="note">Không chèn vào giữa hoặc xoá lựa chọn trong <code>engine.js</code>. Mã preset dựa vào thứ tự, nên đổi thứ tự sẽ làm mã cũ mở ra cấu hình khác.</div>
+
+    <h2 id="loi">9. Xử lý lỗi</h2>
+    <div class="table-wrap"><table>
+      <tr><th>Hiện tượng</th><th>Cách xử lý</th></tr>
+      <tr><td>Không thấy menu Development</td><td>Đang dùng Figma web, chuyển sang Figma Desktop.</td></tr>
+      <tr><td>Báo lỗi manifest / networkAccess</td><td>Trong <code>manifest.json</code> đổi <code>allowedDomains</code> thành <code>["none"]</code> và xoá dòng <code>reasoning</code>. Preview sẽ không tải được Google Fonts.</td></tr>
+      <tr><td>Cảnh báo "Chưa cài font … dùng tạm Inter"</td><td>Máy chưa cài font của preset. Cài font rồi Apply lại; text style tự cập nhật.</td></tr>
+      <tr><td>"sai kiểu, bỏ qua"</td><td>File đã có biến cùng tên nhưng khác kiểu. Xoá biến đó rồi Apply lại.</td></tr>
+      <tr><td>Component không đổi giao diện sau khi cập nhật plugin</td><td>Component đã có được giữ nguyên. Bật <b>Tạo lại component đã có</b> (instance cũ sẽ bị tách).</td></tr>
+      <tr><td>Layer còn bind biến không còn trong preset (vd. <code>color/heritage/700</code> sau khi đổi theme)</td><td>Đổi sang biến semantic (<code>primary</code>…) rồi mới bật <b>Xoá variable cũ</b>.</td></tr>
+    </table></div>
+  </main>
+</div>
+
+<script>
+/**
+ * Klassi Design Tokens — engine dùng chung (Node build + Figma plugin UI + trình duyệt)
+ *
+ * Đặt tên theo shadcn/ui theming: background / foreground, card, popover, primary, secondary,
+ * muted, accent, destructive, border, input, ring, chart-1..5, sidebar-*  + --radius.
+ * https://ui.shadcn.com/docs/theming
+ *
+ * Preset = tổ hợp lựa chọn (base color, theme, chart, heading font, font, radius)
+ * được nén thành mã ngắn base62, ví dụ "a1b2C3" — giống ui.shadcn.com/create?preset=...
+ */
+(function (root, factory) {
+  if (typeof module === 'object' && module.exports) module.exports = factory();
+  else root.KlassiTokens = factory();
+})(typeof self !== 'undefined' ? self : this, function () {
+  'use strict';
+
+  /* ------------------------------------------------------------------ */
+  /* 1. PALETTES (hex sRGB, thang 50..950 kiểu Tailwind)                 */
+  /* ------------------------------------------------------------------ */
+  const STEPS = ['50', '100', '200', '300', '400', '500', '600', '700', '800', '900', '950'];
+  const P = (s) => s.split(' ').reduce((o, hex, i) => ((o[STEPS[i]] = '#' + hex), o), {});
+
+  const PALETTES = {
+    // brand Klassi — lấy từ staging-klassi.sargonlab.space (globals Tailwind của app)
+    // klassi/600 = #2A7959 primary · 700 = primary-hover · 50 = primary-soft · 100 = surface-hover · 200/300 = accent dark
+    klassi:  P('EDF8F3 D4EDE3 B2DCCB 86C6AC 5AAE8C 38946F 2A7959 1F5C43 184A36 143E2D 0B2419'),
+    // market (tutor directory) — 500 = #1CB0F6, 600 = hover, 100 = soft, 800 = ink
+    market:  P('F0F9FF E0F4FE C2E7FE 9ED8FE 62C4FE 1CB0F6 0B9EE0 0773A4 0369A1 013E5B 00263A'),
+    // ai — 500 = #7C64C4, 800 = hover/text, 100 = soft, 300 = text dark, 950 = badge
+    ai:      P('F7F6FF EFEBF9 D5CEFC C6BAE8 9A86DF 7C64C4 6B52B0 5A4498 4D388A 3C2D67 2D224F'),
+    // trạng thái Klassi
+    danger:  P('FEF5F3 FCEBE9 FEC8BD E8998C EB735F D04D39 B63D2B 933325 821F12 68180D 430C05'),
+    warning: P('FDF3E3 FFEED8 FEDCAF FDC473 EEA62B CB8903 A77005 A56F12 674401 4F3300 311E01'),
+    // theme trung tâm (center-theme-*) — primary của từng theme đặt ở step 700 (atelier: 600)
+    foundation: P('F1FAF5 E6F3EC C2E4D1 9DD3B5 71B894 4D9E77 32845E 1F6B4A 17553B 0C412B 143E2D'),
+    heritage:   P('FEF5F5 F6E8EB FBCDD1 F4AFB6 DA8690 BD636F 9C4653 7A2E3B 5E232D 501B24 3A1C22'),
+    sunrise:    P('FFF8F0 FDECDC FFCFBA FEAE8B F88B5B E77038 D15C21 B84F18 933E13 6F2902 5C3218'),
+    spectrum:   P('F4F8FE E6EBF8 C9DBFF A6C4FF 7CA1EC 5A81D2 3F64B2 2A4A8F 1F3870 182E5D 1A2D55'),
+    horizon:    P('F2F8FF E5EEF6 C4DEFA A1C8F3 74A6DC 4F86C0 3168A0 1B4D7E 143C63 0E3152 12243C'),
+    atelier:    P('FAF7F2 F3EBE3 E6D8C8 D5C0A8 BCA283 A38765 8A6F4E 6F583C 5B472E 463621 2C2113'),
+    // base colors — warm = neutral ấm của Klassi (50 canvas · 200 border · 600 muted text · 900 foreground · 950 nền dark)
+    warm:    P('FAF7F2 F1EEE9 E3E0D9 C4BFB6 A39E94 787368 57544C 3F3E3A 2E2D2A 22201C 161514'),
+    neutral: P('FAFAFA F5F5F5 E5E5E5 D4D4D4 A3A3A3 737373 525252 404040 262626 171717 0A0A0A'),
+    zinc:    P('FAFAFA F4F4F5 E4E4E7 D4D4D8 A1A1AA 71717A 52525B 3F3F46 27272A 18181B 09090B'),
+    slate:   P('F8FAFC F1F5F9 E2E8F0 CBD5E1 94A3B8 64748B 475569 334155 1E293B 0F172A 020617'),
+    gray:    P('F9FAFB F3F4F6 E5E7EB D1D5DB 9CA3AF 6B7280 4B5563 374151 1F2937 111827 030712'),
+    stone:   P('FAFAF9 F5F5F4 E7E5E4 D6D3D1 A8A29E 78716C 57534E 44403C 292524 1C1917 0C0A09'),
+    // accent colors
+    red:     P('FEF2F2 FEE2E2 FECACA FCA5A5 F87171 EF4444 DC2626 B91C1C 991B1B 7F1D1D 450A0A'),
+    orange:  P('FFF7ED FFEDD5 FED7AA FDBA74 FB923C F97316 EA580C C2410C 9A3412 7C2D12 431407'),
+    amber:   P('FFFBEB FEF3C7 FDE68A FCD34D FBBF24 F59E0B D97706 B45309 92400E 78350F 451A03'),
+    yellow:  P('FEFCE8 FEF9C3 FEF08A FDE047 FACC15 EAB308 CA8A04 A16207 854D0E 713F12 422006'),
+    lime:    P('F7FEE7 ECFCCB D9F99D BEF264 A3E635 84CC16 65A30D 4D7C0F 3F6212 365314 1A2E05'),
+    green:   P('F0FDF4 DCFCE7 BBF7D0 86EFAC 4ADE80 22C55E 16A34A 15803D 166534 14532D 052E16'),
+    emerald: P('ECFDF5 D1FAE5 A7F3D0 6EE7B7 34D399 10B981 059669 047857 065F46 064E3B 022C22'),
+    teal:    P('F0FDFA CCFBF1 99F6E4 5EEAD4 2DD4BF 14B8A6 0D9488 0F766E 115E59 134E4A 042F2E'),
+    cyan:    P('ECFEFF CFFAFE A5F3FC 67E8F9 22D3EE 06B6D4 0891B2 0E7490 155E75 164E63 083344'),
+    sky:     P('F0F9FF E0F2FE BAE6FD 7DD3FC 38BDF8 0EA5E9 0284C7 0369A1 075985 0C4A6E 082F49'),
+    blue:    P('EFF6FF DBEAFE BFDBFE 93C5FD 60A5FA 3B82F6 2563EB 1D4ED8 1E40AF 1E3A8A 172554'),
+    indigo:  P('EEF2FF E0E7FF C7D2FE A5B4FC 818CF8 6366F1 4F46E5 4338CA 3730A3 312E81 1E1B4B'),
+    violet:  P('F5F3FF EDE9FE DDD6FE C4B5FD A78BFA 8B5CF6 7C3AED 6D28D9 5B21B6 4C1D95 2E1065'),
+    purple:  P('FAF5FF F3E8FF E9D5FF D8B4FE C084FC A855F7 9333EA 7E22CE 6B21A8 581C87 3B0764'),
+    fuchsia: P('FDF4FF FAE8FF F5D0FE F0ABFC E879F9 D946EF C026D3 A21CAF 86198F 701A75 4A044E'),
+    pink:    P('FDF2F8 FCE7F3 FBCFE8 F9A8D4 F472B6 EC4899 DB2777 BE185D 9D174D 831843 500724'),
+    rose:    P('FFF1F2 FFE4E6 FECDD3 FDA4AF FB7185 F43F5E E11D48 BE123C 9F1239 881337 4C0519'),
+  };
+
+  /* ------------------------------------------------------------------ */
+  /* 2. OPTIONS — thứ tự KHÔNG được đổi (mã preset dựa vào index)        */
+  /*    Thêm lựa chọn mới -> chỉ append vào cuối mảng.                   */
+  /* ------------------------------------------------------------------ */
+  const BASE_COLORS = ['warm', 'neutral', 'zinc', 'slate', 'gray', 'stone'];
+
+  // light/dark: step dùng cho primary ở từng mode. 'base' = primary lấy chính base color (shadcn mặc định)
+  const THEMES = [
+    { id: 'klassi',     label: 'Klassi',     light: '600', dark: '600' },
+    { id: 'base',       label: 'Base',       light: '900', dark: '200' },
+    { id: 'market',     label: 'Market',     light: '600', dark: '500' },
+    { id: 'ai',         label: 'AI',         light: '500', dark: '400' },
+    { id: 'foundation', label: 'Foundation', light: '700', dark: '500' },
+    { id: 'heritage',   label: 'Heritage',   light: '700', dark: '400' },
+    { id: 'sunrise',    label: 'Sunrise',    light: '700', dark: '500' },
+    { id: 'spectrum',   label: 'Spectrum',   light: '700', dark: '400' },
+    { id: 'horizon',    label: 'Horizon',    light: '700', dark: '400' },
+    { id: 'atelier',    label: 'Atelier',    light: '600', dark: '400' },
+    { id: 'blue',    label: 'Blue',     light: '600', dark: '500' },
+    { id: 'sky',     label: 'Sky',      light: '600', dark: '400' },
+    { id: 'cyan',    label: 'Cyan',     light: '700', dark: '500' },
+    { id: 'teal',    label: 'Teal',     light: '600', dark: '500' },
+    { id: 'emerald', label: 'Emerald',  light: '600', dark: '500' },
+    { id: 'green',   label: 'Green',    light: '600', dark: '500' },
+    { id: 'lime',    label: 'Lime',     light: '500', dark: '400' },
+    { id: 'amber',   label: 'Amber',    light: '500', dark: '400' },
+    { id: 'orange',  label: 'Orange',   light: '600', dark: '500' },
+    { id: 'red',     label: 'Red',      light: '600', dark: '500' },
+    { id: 'rose',    label: 'Rose',     light: '600', dark: '500' },
+    { id: 'pink',    label: 'Pink',     light: '600', dark: '500' },
+    { id: 'fuchsia', label: 'Fuchsia',  light: '600', dark: '500' },
+    { id: 'purple',  label: 'Purple',   light: '600', dark: '500' },
+    { id: 'violet',  label: 'Violet',   light: '600', dark: '500' },
+    { id: 'indigo',  label: 'Indigo',   light: '600', dark: '500' },
+  ];
+
+  // 'brand' = 5 màu thương hiệu Klassi; 'multi' = bảng màu chart mặc định của shadcn; còn lại: 1 hue, 5 sắc độ
+  const CHART_COLORS = ['brand', 'multi', 'klassi', 'market', 'ai', 'blue', 'sky', 'cyan', 'teal', 'emerald', 'green', 'lime',
+    'amber', 'orange', 'red', 'rose', 'pink', 'purple', 'violet', 'indigo', 'base'];
+
+  const FONTS = [
+    { id: 'bt-beau-sans',   label: 'BT Beau Sans',   stack: '"BT Beau Sans", ui-sans-serif, system-ui, sans-serif', google: null },
+    { id: 'inter',          label: 'Inter',          stack: '"Inter", ui-sans-serif, system-ui, sans-serif', google: 'Inter:wght@400;500;600;700' },
+    { id: 'be-vietnam-pro', label: 'Be Vietnam Pro', stack: '"Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif', google: 'Be+Vietnam+Pro:wght@400;500;600;700' },
+    { id: 'noto-sans',      label: 'Noto Sans',      stack: '"Noto Sans", ui-sans-serif, system-ui, sans-serif', google: 'Noto+Sans:wght@400;500;600;700' },
+    { id: 'geist',          label: 'Geist',          stack: '"Geist", ui-sans-serif, system-ui, sans-serif', google: 'Geist:wght@400;500;600;700' },
+    { id: 'roboto',         label: 'Roboto',         stack: '"Roboto", ui-sans-serif, system-ui, sans-serif', google: 'Roboto:wght@400;500;700' },
+    { id: 'manrope',        label: 'Manrope',        stack: '"Manrope", ui-sans-serif, system-ui, sans-serif', google: 'Manrope:wght@400;500;600;700' },
+    { id: 'plus-jakarta',   label: 'Plus Jakarta Sans', stack: '"Plus Jakarta Sans", ui-sans-serif, system-ui, sans-serif', google: 'Plus+Jakarta+Sans:wght@400;500;600;700' },
+    { id: 'eb-garamond',    label: 'EB Garamond',    stack: '"EB Garamond", ui-serif, Georgia, serif', google: 'EB+Garamond:wght@400;500;600;700' },
+    { id: 'lora',           label: 'Lora',           stack: '"Lora", ui-serif, Georgia, serif', google: 'Lora:wght@400;500;600;700' },
+    { id: 'jetbrains-mono', label: 'JetBrains Mono', stack: '"JetBrains Mono", ui-monospace, monospace', google: 'JetBrains+Mono:wght@400;500;700' },
+  ];
+  // heading: index 0 = "inherit" (dùng chung font body), sau đó là FONTS
+  const HEADING_FONTS = [{ id: 'inherit', label: 'Inherit' }].concat(FONTS);
+
+  // --radius gốc (rem). Scale sm..4xl tính theo hệ số giống shadcn
+  const RADII = [
+    { id: 'none',    label: 'None',    rem: 0 },
+    { id: 'small',   label: 'Small',   rem: 0.375 },
+    { id: 'default', label: 'Default', rem: 0.625 },
+    { id: 'medium',  label: 'Medium',  rem: 0.875 },
+    { id: 'large',   label: 'Large',   rem: 1.25 },
+  ];
+  // control / button / card / panel = tên bo góc riêng của Klassi (10 / 18 / 18 / 28px ở Default)
+  const RADIUS_SCALE = { sm: 0.6, md: 0.8, lg: 1, xl: 1.4, '2xl': 1.8, '3xl': 2.2, '4xl': 2.6,
+    control: 1, button: 1.8, card: 1.8, panel: 2.8 };
+
+  const CHART_LABEL = { brand: 'Klassi Brand', multi: 'Multi', klassi: 'Klassi', ai: 'AI' };
+
+  // Thứ tự field trong mã preset (mixed radix). Append-only.
+  const FIELDS = [
+    { key: 'baseColor',   label: 'Base Color',  options: BASE_COLORS.map((id) => ({ id, label: cap(id) })) },
+    { key: 'theme',       label: 'Theme',       options: THEMES },
+    { key: 'chartColor',  label: 'Chart Color', options: CHART_COLORS.map((id) => ({ id, label: CHART_LABEL[id] || cap(id) })) },
+    { key: 'headingFont', label: 'Heading',     options: HEADING_FONTS },
+    { key: 'font',        label: 'Font',        options: FONTS },
+    { key: 'radius',      label: 'Radius',      options: RADII },
+  ];
+
+  const DEFAULT_PRESET = { baseColor: 'warm', theme: 'klassi', chartColor: 'brand', headingFont: 'inherit', font: 'be-vietnam-pro', radius: 'default' };
+
+  /* ------------------------------------------------------------------ */
+  /* 3. PRESET CODE  —  index các field -> số nguyên -> base62           */
+  /* ------------------------------------------------------------------ */
+  const VERSION = 'a';
+  const B62 = '0123456789abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ';
+
+  function normalize(preset) {
+    const out = {};
+    for (const f of FIELDS) {
+      const want = preset && preset[f.key];
+      out[f.key] = f.options.some((o) => o.id === want) ? want : DEFAULT_PRESET[f.key];
+    }
+    return out;
+  }
+
+  function encodePreset(preset) {
+    const p = normalize(preset);
+    let n = 0;
+    for (let i = FIELDS.length - 1; i >= 0; i--) {
+      const f = FIELDS[i];
+      n = n * f.options.length + f.options.findIndex((o) => o.id === p[f.key]);
+    }
+    let s = '';
+    do { s = B62[n % 62] + s; n = Math.floor(n / 62); } while (n > 0);
+    return VERSION + s;
+  }
+
+  // trả về preset hoặc null nếu mã không hợp lệ. Chấp nhận "--preset xxx", URL "?preset=xxx"
+  function decodePreset(input) {
+    let code = String(input || '').trim();
+    const m = code.match(/preset[=\s]+([0-9A-Za-z]+)/);
+    if (m) code = m[1];
+    if (!/^[0-9A-Za-z]+$/.test(code) || code[0] !== VERSION || code.length < 2) return null;
+    let n = 0;
+    for (const ch of code.slice(1)) n = n * 62 + B62.indexOf(ch);
+    const out = {};
+    for (const f of FIELDS) {
+      out[f.key] = f.options[n % f.options.length].id;
+      n = Math.floor(n / f.options.length);
+    }
+    return n === 0 ? out : null;
+  }
+
+  function shufflePreset(rand) {
+    const r = rand || Math.random;
+    const out = {};
+    for (const f of FIELDS) out[f.key] = f.options[Math.floor(r() * f.options.length)].id;
+    return out;
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 4. COLOR MATH  (hex <-> sRGB <-> OKLCH, contrast)                   */
+  /* ------------------------------------------------------------------ */
+  function hexToRgb(hex) {
+    const h = String(hex).replace('#', '');
+    return {
+      r: parseInt(h.slice(0, 2), 16) / 255,
+      g: parseInt(h.slice(2, 4), 16) / 255,
+      b: parseInt(h.slice(4, 6), 16) / 255,
+      a: h.length === 8 ? parseInt(h.slice(6, 8), 16) / 255 : 1,
+    };
+  }
+  const lin = (c) => (c <= 0.04045 ? c / 12.92 : Math.pow((c + 0.055) / 1.055, 2.4));
+
+  function hexToOklch(hex) {
+    const { r, g, b, a } = hexToRgb(hex);
+    const R = lin(r), G = lin(g), B = lin(b);
+    const l = Math.cbrt(0.4122214708 * R + 0.5363325363 * G + 0.0514459929 * B);
+    const m = Math.cbrt(0.2119034982 * R + 0.6806995451 * G + 0.1073969566 * B);
+    const s = Math.cbrt(0.0883024619 * R + 0.2817188376 * G + 0.6299787005 * B);
+    const L = 0.2104542553 * l + 0.793617785 * m - 0.0040720468 * s;
+    const A = 1.9779984951 * l - 2.428592205 * m + 0.4505937099 * s;
+    const Bb = 0.0259040371 * l + 0.7827717662 * m - 0.808675766 * s;
+    const C = Math.sqrt(A * A + Bb * Bb);
+    let H = (Math.atan2(Bb, A) * 180) / Math.PI;
+    if (H < 0) H += 360;
+    return { l: L, c: C, h: C < 0.002 ? 0 : H, a };
+  }
+
+  function oklchCss(hex) {
+    const { l, c, h, a } = hexToOklch(hex);
+    const r = (x, d) => +x.toFixed(d);
+    const body = c < 0.002 ? `${r(l, 3)} 0 0` : `${r(l, 3)} ${r(c, 3)} ${r(h, 3)}`;
+    return a < 1 ? `oklch(${body} / ${Math.round(a * 100)}%)` : `oklch(${body})`;
+  }
+
+  function luminance(hex) {
+    const { r, g, b } = hexToRgb(hex);
+    return 0.2126 * lin(r) + 0.7152 * lin(g) + 0.0722 * lin(b);
+  }
+  function contrast(a, b) {
+    const [x, y] = [luminance(a), luminance(b)].sort((p, q) => q - p);
+    return (x + 0.05) / (y + 0.05);
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 5. RESOLVE  —  preset -> token tree                                 */
+  /*    ref "color.blue.500" | "color.white" | raw "#FFFFFF1A"           */
+  /* ------------------------------------------------------------------ */
+  const WHITE = '#FFFFFF', BLACK = '#000000';
+
+  function resolve(input) {
+    const p = normalize(input);
+    const base = p.baseColor;
+    const theme = THEMES.find((t) => t.id === p.theme);
+    const themePal = theme.id === 'base' ? base : theme.id;
+
+    const ref = (pal, step) => `color.${pal}.${step}`;
+    const primaryL = ref(themePal, theme.light);
+    const primaryD = ref(themePal, theme.dark);
+    // foreground cho nền primary: chọn trắng hoặc base-950 tùy độ tương phản
+    const onColor = (pal, step) => {
+      const bg = PALETTES[pal][step];
+      return contrast(bg, WHITE) >= 3 ? 'color.white' : ref(base, '950');
+    };
+
+    // chart-1..5
+    let chartL, chartD;
+    if (p.chartColor === 'brand') {
+      chartL = [ref('klassi', '600'), ref('market', '500'), ref('ai', '500'), ref('warning', '400'), ref('danger', '500')];
+      chartD = [ref('klassi', '400'), ref('market', '400'), ref('ai', '400'), ref('warning', '300'), ref('danger', '400')];
+    } else if (p.chartColor === 'multi') {
+      chartL = [ref('orange', '600'), ref('teal', '600'), ref('cyan', '900'), ref('amber', '400'), ref('amber', '500')];
+      chartD = [ref('blue', '700'), ref('emerald', '500'), ref('amber', '500'), ref('purple', '500'), ref('rose', '500')];
+    } else {
+      const cp = p.chartColor === 'base' ? base : p.chartColor;
+      chartL = ['300', '500', '600', '700', '800'].map((s) => ref(cp, s));
+      chartD = chartL;
+    }
+
+    const isBase = theme.id === 'base';
+    const onPrimaryL = isBase ? ref(base, '50') : onColor(themePal, theme.light);
+    const onPrimaryD = isBase ? ref(base, '900') : onColor(themePal, theme.dark);
+
+    // Klassi: nền canvas ấm (base-50), card / popover / sidebar trắng; accent (hover) ám màu theme
+    const light = {
+      'background': ref(base, '50'),
+      'foreground': ref(base, '900'),
+      'card': 'color.white',
+      'card-foreground': ref(base, '900'),
+      'popover': 'color.white',
+      'popover-foreground': ref(base, '900'),
+      'primary': primaryL,
+      'primary-foreground': onPrimaryL,
+      'secondary': ref(base, '100'),
+      'secondary-foreground': ref(base, '900'),
+      'muted': ref(base, '100'),
+      'muted-foreground': ref(base, '600'),
+      'accent': isBase ? ref(base, '100') : ref(themePal, '50'),
+      'accent-foreground': isBase ? ref(base, '900') : ref(themePal, '700'),
+      'destructive': ref('danger', '500'),
+      'success': ref('klassi', '500'),
+      'success-foreground': 'color.white',
+      'warning': ref('warning', '400'),
+      'warning-foreground': ref(base, '900'),
+      'market': ref('market', '500'),
+      'market-foreground': ref(base, '950'),
+      'ai': ref('ai', '500'),
+      'ai-foreground': 'color.white',
+      'border': ref(base, '200'),
+      'input': ref(base, '200'),
+      'ring': isBase ? ref(base, '400') : ref(themePal, '400'),
+      'chart-1': chartL[0], 'chart-2': chartL[1], 'chart-3': chartL[2], 'chart-4': chartL[3], 'chart-5': chartL[4],
+      'sidebar': 'color.white',
+      'sidebar-foreground': ref(base, '900'),
+      'sidebar-primary': primaryL,
+      'sidebar-primary-foreground': onPrimaryL,
+      'sidebar-accent': isBase ? ref(base, '100') : ref(themePal, '50'),
+      'sidebar-accent-foreground': isBase ? ref(base, '900') : ref(themePal, '700'),
+      'sidebar-border': ref(base, '200'),
+      'sidebar-ring': isBase ? ref(base, '400') : ref(themePal, '400'),
+    };
+
+    const dark = {
+      'background': ref(base, '950'),
+      'foreground': ref(base, '50'),
+      'card': ref(base, '900'),
+      'card-foreground': ref(base, '50'),
+      'popover': ref(base, '900'),
+      'popover-foreground': ref(base, '50'),
+      'primary': primaryD,
+      'primary-foreground': onPrimaryD,
+      'secondary': ref(base, '800'),
+      'secondary-foreground': ref(base, '50'),
+      'muted': ref(base, '800'),
+      'muted-foreground': ref(base, '300'),
+      'accent': isBase ? ref(base, '800') : ref(themePal, '900'),
+      'accent-foreground': isBase ? ref(base, '50') : ref(themePal, '200'),
+      'destructive': ref('danger', '500'),
+      'success': ref('klassi', '600'),
+      'success-foreground': ref(base, '50'),
+      'warning': ref('warning', '400'),
+      'warning-foreground': ref(base, '950'),
+      'market': ref('market', '400'),
+      'market-foreground': ref(base, '950'),
+      'ai': ref('ai', '500'),
+      'ai-foreground': 'color.white',
+      'border': ref(base, '700'),
+      'input': ref(base, '700'),
+      'ring': isBase ? ref(base, '500') : ref(themePal, '500'),
+      'chart-1': chartD[0], 'chart-2': chartD[1], 'chart-3': chartD[2], 'chart-4': chartD[3], 'chart-5': chartD[4],
+      'sidebar': ref(base, '900'),
+      'sidebar-foreground': ref(base, '50'),
+      'sidebar-primary': primaryD,
+      'sidebar-primary-foreground': onPrimaryD,
+      'sidebar-accent': isBase ? ref(base, '800') : ref(themePal, '900'),
+      'sidebar-accent-foreground': isBase ? ref(base, '50') : ref(themePal, '200'),
+      'sidebar-border': ref(base, '700'),
+      'sidebar-ring': isBase ? ref(base, '500') : ref(themePal, '500'),
+    };
+
+    // primitives: chỉ giữ các palette thực sự được tham chiếu
+    const used = new Set();
+    for (const v of Object.values(light).concat(Object.values(dark))) {
+      const mm = /^color\.([a-z]+)\.\d+$/.exec(v);
+      if (mm) used.add(mm[1]);
+    }
+    const colors = { white: WHITE, black: BLACK };
+    for (const pal of Object.keys(PALETTES)) if (used.has(pal)) colors[pal] = PALETTES[pal];
+
+    const radiusDef = RADII.find((r) => r.id === p.radius);
+    const radius = { base: radiusDef.rem };
+    for (const k in RADIUS_SCALE) radius[k] = +(radiusDef.rem * RADIUS_SCALE[k]).toFixed(4);
+
+    const font = FONTS.find((f) => f.id === p.font);
+    const heading = p.headingFont === 'inherit' ? font : FONTS.find((f) => f.id === p.headingFont);
+
+    return { preset: p, code: encodePreset(p), colors, light, dark, radius, fonts: { sans: font, heading } };
+  }
+
+  function lookup(tokens, value) {
+    if (value.charAt(0) === '#') return value;
+    const parts = value.split('.');            // color.blue.500 | color.white
+    return parts.length === 2 ? tokens.colors[parts[1]] : tokens.colors[parts[1]][parts[2]];
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 6. TYPOGRAPHY (thang chữ Klassi, đặt tên kiểu Tailwind)             */
+  /* ------------------------------------------------------------------ */
+  // [tailwind name, figma style name, weight, size px, line px, heading?]
+  const TYPE_SCALE = [
+    ['h1', 'Heading/H1', 700, 48, 56, true],
+    ['h2', 'Heading/H2', 700, 40, 48, true],
+    ['h3', 'Heading/H3', 700, 30, 36, true],
+    ['h5', 'Heading/H5', 600, 24, 32, true],
+    ['s1', 'Subtitle/S1', 600, 18, 28, false],
+    ['s2', 'Subtitle/S2', 600, 16, 24, false],
+    ['b1', 'Body/B1', 400, 16, 24, false],
+    ['b2', 'Body/B2', 400, 14, 20, false],
+    ['b3', 'Body/B3', 400, 12, 16, false],
+    ['b4', 'Body/B4', 400, 10, 14, false],
+    ['label-giant', 'Label/Giant', 600, 18, 24, false],
+    ['label-large', 'Label/Large', 600, 16, 20, false],
+    ['label-medium', 'Label/Medium', 600, 14, 16, false],
+    ['label-small', 'Label/Small', 600, 12, 16, false],
+    ['label-tiny', 'Label/Tiny', 600, 10, 12, false],
+  ];
+  const WEIGHT_NAME = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+  const rem = (px) => +(px / 16).toFixed(4) + 'rem';
+
+  /* ------------------------------------------------------------------ */
+  /* 7. OUTPUT — Tailwind v4 globals.css (shadcn layout)                 */
+  /* ------------------------------------------------------------------ */
+  const shadowInk = (t) => lookup(t, t.light.foreground).toLowerCase();
+
+  function toCss(input) {
+    const t = resolve(input);
+    const css = (v) => oklchCss(lookup(t, v));
+    const block = (obj) => Object.keys(obj).map((k) => `  --${k}: ${css(obj[k])};`).join('\n');
+    const names = Object.keys(t.light);
+    const fontImports = [t.fonts.sans, t.fonts.heading].filter((f, i, a) => f.google && a.indexOf(f) === i)
+      .map((f) => `@import url("https://fonts.googleapis.com/css2?family=${f.google}&display=swap");`);
+
+    return [
+      `/* Klassi design tokens — preset ${t.code}`,
+      ` * Tailwind CSS v4 + shadcn/ui theming. Sinh tự động bởi build.js — đừng sửa tay. */`,
+      ...fontImports,
+      `@import "tailwindcss";`,
+      `@import "tw-animate-css";`,
+      ``,
+      `@custom-variant dark (&:is(.dark *));`,
+      ``,
+      `:root {`,
+      `  --radius: ${t.radius.base}rem;`,
+      `  --shadow-card-value: 0 1px 2px ${shadowInk(t)}0f;`,
+      `  --shadow-elevated-value: 0 4px 12px ${shadowInk(t)}14;`,
+      block(t.light),
+      `}`,
+      ``,
+      `.dark {`,
+      `  --shadow-card-value: none;`,
+      `  --shadow-elevated-value: none;`,
+      block(t.dark),
+      `}`,
+      ``,
+      `@theme inline {`,
+      ...names.map((k) => `  --color-${k}: var(--${k});`),
+      ``,
+      ...Object.keys(RADIUS_SCALE).map((k) => `  --radius-${k}: ${RADIUS_SCALE[k] === 1 ? 'var(--radius)' : `calc(var(--radius) * ${RADIUS_SCALE[k]})`};`),
+      ``,
+      `  /* shadow Klassi (dark mode: none) */`,
+      `  --shadow-card: var(--shadow-card-value);`,
+      `  --shadow-elevated: var(--shadow-elevated-value);`,
+      `}`,
+      ``,
+      `@theme {`,
+      `  /* palette (Global) — bg-klassi-600, text-warm-600, border-danger-200… Ưu tiên token semantic ở trên */`,
+      ...Object.keys(t.colors).filter((pal) => typeof t.colors[pal] !== 'string')
+        .map((pal) => Object.keys(t.colors[pal]).map((st) => `  --color-${pal}-${st}: ${oklchCss(t.colors[pal][st])};`).join('\n')),
+      ``,
+      `  --font-sans: ${t.fonts.sans.stack};`,
+      `  --font-heading: ${t.fonts.heading.stack};`,
+      ``,
+      `  /* text-h1 … text-label-tiny  (size / line-height / weight) */`,
+      ...TYPE_SCALE.map(([n, , w, s, l]) =>
+        `  --text-${n}: ${rem(s)};\n  --text-${n}--line-height: ${rem(l)};\n  --text-${n}--font-weight: ${w};`),
+      `}`,
+      ``,
+      `@layer base {`,
+      `  * {`,
+      `    @apply border-border outline-ring/50;`,
+      `  }`,
+      `  body {`,
+      `    @apply bg-background font-sans text-foreground;`,
+      `  }`,
+      `  h1, h2, h3, h4, h5, h6 {`,
+      `    @apply font-heading;`,
+      `  }`,
+      `}`,
+      ``,
+    ].join('\n');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 7b. OUTPUT — theme theo ngữ cảnh (class .theme-<id>)                */
+  /*     Chỉ ghi các biến khác preset gốc -> bọc 1 vùng (trang trung tâm, */
+  /*     tutor directory…) bằng class là đổi primary / ring / accent…     */
+  /* ------------------------------------------------------------------ */
+  const SCOPED_THEMES = ['klassi', 'market', 'ai', 'foundation', 'heritage', 'sunrise', 'spectrum', 'horizon', 'atelier'];
+
+  function scopedThemes(input) {
+    const p = normalize(input);
+    const baseT = resolve(p);
+    return SCOPED_THEMES.filter((id) => id !== p.theme).map((id) => {
+      const t = resolve(Object.assign({}, p, { theme: id }));
+      const diff = (m) => Object.keys(t[m]).filter((k) => lookup(t, t[m][k]) !== lookup(baseT, baseT[m][k]))
+        .map((k) => [k, lookup(t, t[m][k])]);
+      return { id, label: THEMES.find((x) => x.id === id).label, light: diff('light'), dark: diff('dark') };
+    });
+  }
+
+  function toThemesCss(input) {
+    const code = encodePreset(input);
+    const decl = (rows) => rows.map(([k, hex]) => `  --${k}: ${oklchCss(hex)};`).join('\n');
+    return [
+      `/* Klassi — theme theo ngữ cảnh (preset ${code}). Import SAU globals.css.`,
+      ` * <section class="theme-market"> … </section>  ·  dark: đặt trong .dark hoặc cùng phần tử với .dark */`,
+      ...scopedThemes(input).map((th) => [
+        ``,
+        `/* ${th.label} */`,
+        `.theme-${th.id} {`, decl(th.light), `}`,
+        `:is(.dark .theme-${th.id}, .dark.theme-${th.id}) {`, decl(th.dark), `}`,
+      ].join('\n')),
+      ``,
+    ].join('\n');
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 8. OUTPUT — Figma payload (plugin code.js)                          */
+  /* ------------------------------------------------------------------ */
+  function toFigma(input) {
+    const t = resolve(input);
+    const primitives = {};
+    for (const pal in t.colors) {
+      if (typeof t.colors[pal] === 'string') primitives[`color/${pal}`] = { kind: 'COLOR', value: t.colors[pal], css: `--color-${pal}` };
+      else for (const s in t.colors[pal]) primitives[`color/${pal}/${s}`] = { kind: 'COLOR', value: t.colors[pal][s], css: `--color-${pal}-${s}` };
+    }
+    primitives['radius/base'] = { kind: 'FLOAT', value: t.radius.base * 16, css: '--radius', scope: 'CORNER_RADIUS' };
+    for (const k in RADIUS_SCALE) primitives[`radius/${k}`] = { kind: 'FLOAT', value: t.radius[k] * 16, css: `--radius-${k}`, scope: 'CORNER_RADIUS' };
+    primitives['font/sans'] = { kind: 'STRING', value: t.fonts.sans.label, css: '--font-sans', scope: 'FONT_FAMILY' };
+    primitives['font/heading'] = { kind: 'STRING', value: t.fonts.heading.label, css: '--font-heading', scope: 'FONT_FAMILY' };
+    for (const [n, , , s, l] of TYPE_SCALE) {
+      primitives[`text/${n}/size`] = { kind: 'FLOAT', value: s, css: `--text-${n}`, scope: 'FONT_SIZE' };
+      primitives[`text/${n}/line-height`] = { kind: 'FLOAT', value: l, css: `--text-${n}--line-height`, scope: 'LINE_HEIGHT' };
+    }
+
+    const toFig = (v) => (v.charAt(0) === '#' ? v : v.replace(/\./g, '/'));
+    const semantic = {};
+    for (const k in t.light) semantic[k] = { kind: 'COLOR', light: toFig(t.light[k]), dark: toFig(t.dark[k]), css: `--${k}` };
+
+    const textStyles = TYPE_SCALE.map(([n, name, w, s, l, isHeading]) => ({
+      name,
+      family: (isHeading ? t.fonts.heading : t.fonts.sans).label,
+      style: WEIGHT_NAME[w],
+      size: s, line: l,
+      sizeVar: `text/${n}/size`, lineVar: `text/${n}/line-height`,
+      familyVar: isHeading ? 'font/heading' : 'font/sans',
+      tailwind: `text-${n}`,
+    }));
+
+    return { code: t.code, primitives, semantic, textStyles };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 9. OUTPUT — Tokens Studio + W3C DTCG                                */
+  /* ------------------------------------------------------------------ */
+  function toTokenSets(input, dtcg) {
+    const t = resolve(input);
+    const V = dtcg ? '$value' : 'value', T = dtcg ? '$type' : 'type';
+    const tok = (type, value) => ({ [V]: value, [T]: type });
+    const aliasRoot = dtcg ? 'Global.' : '';
+    const val = (v) => (v.charAt(0) === '#' ? rgba(v) : `{${aliasRoot}${v}}`);
+    const rgba = (hex) => {
+      const c = hexToRgb(hex);
+      return c.a < 1 ? `rgba(${Math.round(c.r * 255)}, ${Math.round(c.g * 255)}, ${Math.round(c.b * 255)}, ${+c.a.toFixed(2)})` : hex;
+    };
+
+    const color = {};
+    for (const pal in t.colors) {
+      if (typeof t.colors[pal] === 'string') color[pal] = tok('color', t.colors[pal]);
+      else { color[pal] = {}; for (const s in t.colors[pal]) color[pal][s] = tok('color', t.colors[pal][s]); }
+    }
+    const radius = { DEFAULT: tok(dtcg ? 'dimension' : 'borderRadius', `${t.radius.base * 16}px`) };
+    for (const k in RADIUS_SCALE) radius[k] = tok(dtcg ? 'dimension' : 'borderRadius', `${+(t.radius[k] * 16).toFixed(2)}px`);
+    const font = {
+      sans: tok(dtcg ? 'fontFamily' : 'fontFamilies', t.fonts.sans.label),
+      heading: tok(dtcg ? 'fontFamily' : 'fontFamilies', t.fonts.heading.label),
+    };
+    const text = {};
+    for (const [n, , w, s, l, isHeading] of TYPE_SCALE) {
+      text[n] = tok('typography', {
+        fontFamily: `{${aliasRoot}font.${isHeading ? 'heading' : 'sans'}}`,
+        fontWeight: dtcg ? w : WEIGHT_NAME[w],
+        fontSize: `${s}px`,
+        lineHeight: `${l}px`,
+        letterSpacing: dtcg ? '0px' : '0',
+      });
+    }
+    const mode = (m) => { const o = {}; for (const k in m) o[k] = tok('color', val(m[k])); return o; };
+
+    return { code: t.code, Global: { color, radius, font, text }, Light: mode(t.light), Dark: mode(t.dark) };
+  }
+
+  function toTokensStudio(input) {
+    const s = toTokenSets(input, false);
+    const theme = (id, name, set) => ({
+      id, name, group: 'Mode',
+      selectedTokenSets: { Global: 'source', [set]: 'enabled' },
+      $figmaCollectionId: null, $figmaModeId: null, $figmaVariableReferences: {}, $figmaStyleReferences: {},
+    });
+    return {
+      Global: s.Global, Light: s.Light, Dark: s.Dark,
+      $themes: [theme('light', 'Light', 'Light'), theme('dark', 'Dark', 'Dark')],
+      $metadata: { tokenSetOrder: ['Global', 'Light', 'Dark'], preset: s.code },
+    };
+  }
+
+  function toDtcg(input) {
+    const s = toTokenSets(input, true);
+    return { $description: `Klassi tokens — preset ${s.code}`, Global: s.Global, Light: s.Light, Dark: s.Dark };
+  }
+
+  /* ------------------------------------------------------------------ */
+  /* 10. COMPONENT CATALOG — thứ tự = thứ tự dựng trong Figma             */
+  /*     [nhóm, tên Figma, slug ui.shadcn.com/docs/components/<slug>, properties] */
+  /* ------------------------------------------------------------------ */
+  const COMPONENTS = [
+    ['Building blocks', 'Icon', null, 'Name: 42 icon Lucide — dùng làm instance swap'],
+    ['Building blocks', 'Kbd', 'kbd', 'Key (text)'],
+    ['Building blocks', 'Menu Item', 'dropdown-menu', 'State: Default, Highlighted, Disabled · Label, Shortcut · Show icon, Show shortcut · Icon (swap)'],
+    ['Building blocks', 'Select Item', 'select', 'Selected: false/true · Highlighted: false/true · Label'],
+    ['Building blocks', 'Tabs Trigger', 'tabs', 'State: Active, Inactive · Label'],
+    ['Building blocks', 'Pagination Link', 'pagination', 'State: Default, Active · Label'],
+    ['Building blocks', 'Accordion Item', 'accordion', 'State: Closed, Open · Title, Content'],
+    ['Building blocks', 'Sidebar Menu Button', 'sidebar', 'State: Default, Active · Label · Icon (swap)'],
+    ['Building blocks', 'Radio Group Item', 'radio-group', 'Checked: false/true'],
+
+    ['Form', 'Button', 'button', 'Variant: Default, Secondary, Outline, Ghost, Destructive, Link · Size: default, sm, lg, icon · Label · Show icon · Icon (swap)'],
+    ['Form', 'Button Group', 'button-group', 'Nhóm Outline button liền khối'],
+    ['Form', 'Input', 'input', 'State: Default, Focus, Invalid, Disabled · Content: Placeholder, Value · Value'],
+    ['Form', 'Input Group', 'input-group', 'Icon + input + addon (Kbd)'],
+    ['Form', 'Input OTP', 'input-otp', '6 ô, 2 nhóm, ô đang nhập dùng --ring'],
+    ['Form', 'Textarea', 'textarea', 'State: Default, Focus, Disabled · Value'],
+    ['Form', 'Label', 'label', 'Text'],
+    ['Form', 'Checkbox', 'checkbox', 'Checked: false/true'],
+    ['Form', 'Radio Group', 'radio-group', '3 lựa chọn'],
+    ['Form', 'Switch', 'switch', 'Checked: false/true'],
+    ['Form', 'Slider', 'slider', 'Track muted, range primary'],
+    ['Form', 'Select Trigger', 'select', 'State: Default, Focus, Disabled · Value'],
+    ['Form', 'Select', 'select', 'Trigger (State, Value) + Content'],
+    ['Form', 'Native Select', 'native-select', 'Value'],
+    ['Form', 'Combobox', 'combobox', 'Trigger + danh sách có tìm kiếm'],
+    ['Form', 'Calendar', 'calendar', 'Tháng, ngày chọn = primary, hôm nay = accent'],
+    ['Form', 'Date Picker', 'date-picker', 'Trigger + Calendar'],
+    ['Form', 'Toggle', 'toggle', 'Variant: Default, Outline · Pressed: false/true'],
+    ['Form', 'Toggle Group', 'toggle-group', 'Bold / Italic / Underline'],
+    ['Form', 'Field', 'field', 'Orientation: Vertical, Horizontal · State: Default, Invalid · Label, Description'],
+    ['Form', 'Form', 'form', 'Field + Submit'],
+
+    ['Data display', 'Avatar', 'avatar', 'Size: default, sm, lg · Initials'],
+    ['Data display', 'Avatar Group', 'avatar', 'Avatar chồng nhau'],
+    ['Data display', 'Badge', 'badge', 'Variant: Default, Secondary, Outline, Destructive, Success, Warning · Label'],
+    ['Data display', 'Card', 'card', 'Title, Description · Show footer'],
+    ['Data display', 'Item', 'item', 'Variant: Default, Outline, Muted · Title, Description'],
+    ['Data display', 'Empty', 'empty', 'Title, Description'],
+    ['Data display', 'Table', 'table', 'Header / rows / footer / caption'],
+    ['Data display', 'Data Table', 'data-table', 'Filter, chọn dòng, sort, phân trang'],
+    ['Data display', 'Chart', 'chart', 'Bar chart dùng --chart-1, --chart-2'],
+    ['Data display', 'Carousel', 'carousel', 'Item + nút Previous / Next'],
+    ['Data display', 'Aspect Ratio', 'aspect-ratio', '16:9'],
+    ['Data display', 'Typography', 'typography', 'h1, h2, p, blockquote, list, inline code'],
+
+    ['Feedback', 'Alert', 'alert', 'Variant: Default, Destructive · Title, Description'],
+    ['Feedback', 'Toast', 'sonner', 'Variant: Default, Success, Error, Info · Title, Description'],
+    ['Feedback', 'Progress', 'progress', 'Value: 25, 50, 75, 100'],
+    ['Feedback', 'Skeleton', 'skeleton', 'Shape: Line, Circle, Card'],
+    ['Feedback', 'Spinner', 'spinner', 'Loader'],
+    ['Feedback', 'Tooltip', 'tooltip', 'Content'],
+
+    ['Overlay', 'Dialog', 'dialog', 'Title, Description'],
+    ['Overlay', 'Alert Dialog', 'alert-dialog', 'Title, Description'],
+    ['Overlay', 'Sheet', 'sheet', 'Side: Right'],
+    ['Overlay', 'Drawer', 'drawer', 'Bottom, có handle'],
+    ['Overlay', 'Popover', 'popover', 'Form nhỏ trong popover'],
+    ['Overlay', 'Hover Card', 'hover-card', 'Avatar + mô tả'],
+    ['Overlay', 'Dropdown Menu', 'dropdown-menu', 'Label, item, shortcut, separator'],
+    ['Overlay', 'Context Menu', 'context-menu', 'Vùng chuột phải + menu'],
+    ['Overlay', 'Menubar', 'menubar', 'File / Edit / View / Profiles'],
+    ['Overlay', 'Command', 'command', 'Tìm kiếm + nhóm lệnh'],
+
+    ['Navigation & layout', 'Tabs', 'tabs', 'Tabs list + Card'],
+    ['Navigation & layout', 'Accordion', 'accordion', '3 Accordion Item'],
+    ['Navigation & layout', 'Collapsible', 'collapsible', 'Header + danh sách'],
+    ['Navigation & layout', 'Breadcrumb', 'breadcrumb', 'Home / … / trang hiện tại'],
+    ['Navigation & layout', 'Pagination', 'pagination', 'Previous, số trang, Next'],
+    ['Navigation & layout', 'Navigation Menu', 'navigation-menu', 'Trigger + panel nội dung'],
+    ['Navigation & layout', 'Sidebar', 'sidebar', 'Header, nhóm menu, footer user — dùng --sidebar-*'],
+    ['Navigation & layout', 'Separator', 'separator', 'Orientation: Horizontal, Vertical'],
+    ['Navigation & layout', 'Scroll Area', 'scroll-area', 'Danh sách có thanh cuộn'],
+    ['Navigation & layout', 'Resizable', 'resizable', '3 panel + handle'],
+  ].map(([group, name, slug, props]) => ({ group, name, slug, props,
+    url: slug ? 'https://ui.shadcn.com/docs/components/' + slug : 'https://lucide.dev/icons' }));
+
+  /* ------------------------------------------------------------------ */
+  function cap(s) { return s.charAt(0).toUpperCase() + s.slice(1); }
+
+  return {
+    PALETTES, FIELDS, FONTS, RADII, THEMES, TYPE_SCALE, DEFAULT_PRESET, COMPONENTS,
+    normalize, encodePreset, decodePreset, shufflePreset,
+    resolve, lookup, hexToOklch, oklchCss, contrast,
+    toCss, toFigma, toTokensStudio, toDtcg, toThemesCss, scopedThemes, RADIUS_SCALE,
+  };
+});
+
+</script>
+<script>
+(function () {
+  const E = window.KlassiTokens;
+  const preset = E.decodePreset('a3Xry') || E.DEFAULT_PRESET;
+  const t = E.resolve(preset);
+  const esc = (s) => String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;');
+  const label = '--preset ' + t.code;
+  document.getElementById('preset-chip').textContent = label;
+  document.getElementById('preset-inline').innerHTML = '<code>' + label + '</code>';
+
+  // bảng component theo nhóm (từ KlassiTokens.COMPONENTS)
+  document.getElementById('comp-chip').textContent = E.COMPONENTS.length + ' component';
+  let grp = '';
+  document.getElementById('comp-table').insertAdjacentHTML('beforeend', E.COMPONENTS.map((c) => {
+    const head = c.group !== grp ? `<tr><th colspan="2" style="padding-top:18px;color:var(--fg)">${esc(c.group)}</th></tr>` : '';
+    grp = c.group;
+    return head + `<tr><td><a href="${c.url}">${esc(c.name)}</a></td><td>${esc(c.props)}</td></tr>`;
+  }).join(''));
+
+  // demo panes: gán biến shadcn theo từng mode
+  const demo = `
+    <div class="demo-row"><button class="d-btn">Default</button><button class="d-btn secondary">Secondary</button><button class="d-btn outline">Outline</button>
+    <button class="d-btn ghost">Ghost</button><button class="d-btn destructive">Destructive</button></div>
+    <div class="demo-row"><span class="d-badge">Default</span><span class="d-badge secondary">Secondary</span><span class="d-badge outline">Outline</span>
+    <span class="d-badge destructive">Destructive</span><span class="d-badge success">Success</span><span class="d-badge warning">Warning</span></div>
+    <div class="demo-row"><span class="d-input">Placeholder</span><span class="d-input focus">Focus</span><span class="d-input invalid">Invalid</span>
+    <span class="d-switch"></span><span class="d-switch on"></span><span class="d-check"></span><span class="d-check on"></span></div>
+    <div class="demo-row top"><div class="d-card"><b>Card Title</b><small>Card description</small><div class="slot">Content</div>
+      <div style="display:flex;gap:8px;justify-content:flex-end"><button class="d-btn outline">Huỷ</button><button class="d-btn">Lưu</button></div></div>
+    <div style="display:grid;gap:10px"><div class="d-alert"><b>Alert title</b><span>Alert description goes here.</span></div>
+      <div class="d-alert destructive"><b>Alert title</b><span>Alert description goes here.</span></div></div></div>`;
+  document.querySelectorAll('.demo-pane').forEach((pane) => {
+    const vars = t[pane.dataset.mode];
+    for (const k in vars) pane.style.setProperty('--' + k, E.lookup(t, vars[k]));
+    for (const k in t.radius) pane.style.setProperty(k === 'base' ? '--radius' : '--radius-' + k, t.radius[k] + 'rem');
+    pane.style.setProperty('--font-sans', t.fonts.sans.stack);
+    pane.style.setProperty('--font-heading', t.fonts.heading.stack);
+    pane.innerHTML = demo;
+  });
+
+  const cell = (v) => { const hex = E.lookup(t, v); return `<span class="sw" style="background:${hex}"></span><code>${esc(v.charAt(0) === '#' ? E.oklchCss(v) : v.replace(/\./g, '/'))}</code>`; };
+  document.getElementById('color-table').insertAdjacentHTML('beforeend', Object.keys(t.light).map((k) =>
+    `<tr><td><code>--${k}</code></td><td><code>bg-${k}</code></td><td>${cell(t.light[k])}</td><td>${cell(t.dark[k])}</td></tr>`).join(''));
+
+  const factors = E.RADIUS_SCALE;
+  document.getElementById('radius-table').insertAdjacentHTML('beforeend',
+    `<tr><td><code>--radius</code></td><td>gốc</td><td>${t.radius.base}rem (${t.radius.base * 16}px)</td></tr>` +
+    Object.keys(factors).map((k) => `<tr><td><code>rounded-${k}</code></td><td>${factors[k] === 1 ? '= --radius' : '--radius × ' + factors[k]}</td><td>${+(t.radius[k] * 16).toFixed(2)}px</td></tr>`).join(''));
+
+  const W = { 400: 'Regular', 500: 'Medium', 600: 'SemiBold', 700: 'Bold' };
+  document.getElementById('type-table').insertAdjacentHTML('beforeend', E.TYPE_SCALE.map(([n, name, w, s, l, h]) =>
+    `<tr><td><code>text-${n}</code></td><td>${name}</td><td>${s} / ${l}</td><td>${W[w]}</td><td>${h ? 'font-heading' : 'font-sans'}</td></tr>`).join(''));
+
+  // nút Sáng / Tối
+  const root = document.documentElement;
+  document.getElementById('theme-toggle').onclick = () => {
+    const dark = root.dataset.theme ? root.dataset.theme === 'dark' : matchMedia('(prefers-color-scheme: dark)').matches;
+    root.dataset.theme = dark ? 'light' : 'dark';
+  };
+})();
+</script>
+</body>
+</html>
