@@ -3,6 +3,8 @@
 Design token cho **Klassi**, brand lấy từ [staging-klassi.sargonlab.space](https://staging-klassi.sargonlab.space/):
 xanh `#2A7959`, nền canvas ấm `#FAF7F2`, chữ `#22201C`, font **Be Vietnam Pro**, bo góc control 10px · button/card 18px · panel 28px.
 
+**Xem online:** [Dev handoff](https://anhnguyenit8-nadilac.github.io/Design-Token-Klassi/dev-docs.html) · [Hướng dẫn](https://anhnguyenit8-nadilac.github.io/Design-Token-Klassi/huong-dan.html) · [Preset builder](https://anhnguyenit8-nadilac.github.io/Design-Token-Klassi/figma-plugin/ui.html) (GitHub Pages, tự cập nhật sau mỗi lần push `main`)
+
 Tên biến, màu và bo góc theo [shadcn/ui theming](https://ui.shadcn.com/docs/theming). Có **preset** giống
 [ui.shadcn.com/create](https://ui.shadcn.com/create): chọn Base Color / Theme / Chart Color / Heading / Font / Radius,
 cả cấu hình được nén thành một mã ngắn (`--preset a3Xry`) để chia sẻ, mở lại hoặc build.

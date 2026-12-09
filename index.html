@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="vi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Klassi Design Tokens</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;600;700&display=swap">
+<style>
+  :root { --bg: #faf7f2; --card: #fff; --fg: #22201c; --muted: #57544c; --border: #e3e0d9; --primary: #2a7959; --soft: #edf8f3; }
+  @media (prefers-color-scheme: dark) { :root { --bg: #161514; --card: #22201c; --fg: #faf7f2; --muted: #c4bfb6; --border: #3f3e3a; --soft: #143e2d; } }
+  * { box-sizing: border-box; }
+  body { margin: 0; min-height: 100vh; display: grid; place-items: center; background: var(--bg); color: var(--fg); font: 15px/1.6 "Be Vietnam Pro", ui-sans-serif, system-ui, sans-serif; padding: 24px; }
+  main { width: 100%; max-width: 640px; }
+  .logo { width: 40px; height: 40px; border-radius: 10px; background: var(--primary); color: #fff; display: grid; place-items: center; font-weight: 700; font-size: 20px; margin-bottom: 20px; }
+  h1 { font-size: 30px; line-height: 36px; margin: 0 0 8px; }
+  p { margin: 0 0 28px; color: var(--muted); }
+  a.card { display: block; text-decoration: none; color: inherit; background: var(--card); border: 1px solid var(--border); border-radius: 18px; padding: 18px 20px; margin-bottom: 12px; box-shadow: 0 1px 2px #22201c0f; transition: border-color .15s, background .15s; }
+  a.card:hover { border-color: var(--primary); background: var(--soft); }
+  a.card b { display: block; font-size: 18px; line-height: 28px; }
+  a.card span { color: var(--muted); font-size: 14px; }
+  footer { margin-top: 24px; font-size: 13px; color: var(--muted); }
+  footer a { color: var(--primary); }
+</style>
+</head>
+<body>
+<main>
+  <div class="logo">K</div>
+  <h1>Klassi Design Tokens</h1>
+  <p>Token Tailwind CSS v4 + shadcn/ui và plugin Figma cho Klassi.</p>
+  <a class="card" href="dev-docs.html"><b>Dev handoff →</b><span>Cài đặt, bảng token, chuyển từ biến cũ của app, component recipes</span></a>
+  <a class="card" href="huong-dan.html"><b>Hướng dẫn sử dụng →</b><span>Plugin Figma, chọn preset, Apply, components</span></a>
+  <a class="card" href="figma-plugin/ui.html"><b>Preset builder →</b><span>Chọn base color, theme, font, radius và lấy code</span></a>
+  <footer><a href="https://github.com/anhnguyenit8-nadilac/Design-Token-Klassi">Mã nguồn trên GitHub</a></footer>
+</main>
+</body>
+</html>
