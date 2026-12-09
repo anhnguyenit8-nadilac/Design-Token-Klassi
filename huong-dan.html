@@ -237,6 +237,7 @@ node build.js --preset a3TFW   # preset bất kỳ</code></pre>
       <tr><td>Cảnh báo "Chưa cài font … dùng tạm Inter"</td><td>Máy chưa cài font của preset. Cài font rồi Apply lại; text style tự cập nhật.</td></tr>
       <tr><td>"sai kiểu, bỏ qua"</td><td>File đã có biến cùng tên nhưng khác kiểu. Xoá biến đó rồi Apply lại.</td></tr>
       <tr><td>Component không đổi giao diện sau khi cập nhật plugin</td><td>Component đã có được giữ nguyên. Bật <b>Tạo lại component đã có</b> (instance cũ sẽ bị tách).</td></tr>
+      <tr><td><code>Lỗi: in addMode: Limited to 1 modes only</code></td><td>File thuộc team gói Figma Starter (Free): mỗi collection chỉ 1 mode. Plugin tự chuyển sang chế độ 1 mode: <code>Semantic</code> chỉ có Light (component bind vào đây), Dark ghi vào collection riêng <code>Semantic Dark</code>; frame <i>Preview / Dark</i> vẫn hiện màu Light. Muốn đổi Light/Dark ngay trên layer → chuyển file sang team gói Professional rồi Apply lại.</td></tr>
       <tr><td>Layer còn bind biến không còn trong preset (vd. <code>color/heritage/700</code> sau khi đổi theme)</td><td>Đổi sang biến semantic (<code>primary</code>…) rồi mới bật <b>Xoá variable cũ</b>.</td></tr>
     </table></div>
   </main>

@@ -114,6 +114,8 @@ Font: `font-sans` (Font) và `font-heading` (Heading, mặc định Inherit = d�
 - Mỗi variable có **code syntax WEB** = `var(--primary)`, `var(--radius-lg)`… → Dev Mode hiện đúng biến CSS.
 - Text style bind size / line-height / font family vào variable. Máy chưa cài font → fallback Inter + cảnh báo.
 - Plugin nhớ preset đã Apply trong file Figma, lần sau mở lại đúng cấu hình.
+- Gói Figma Starter (Free) chỉ cho 1 mode / collection (`Limited to 1 modes only`): plugin tự ghi Light vào `Semantic`
+  và Dark vào collection riêng `Semantic Dark`. Gói Professional trở lên mới có 2 mode Light / Dark trong `Semantic`.
 - Collection `Global` / `Semantic` đã có được **update tại chỗ**; biến không còn trong preset (vd. palette của theme cũ)
   vẫn còn cho đến khi tick *Xoá variable cũ không còn dùng* — kiểm tra layer còn bind biến đó trước khi xoá.
 - Nên dùng file Figma riêng cho Klassi: plugin ghi vào collection tên `Global` / `Semantic`.

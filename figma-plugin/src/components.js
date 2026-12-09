@@ -1125,8 +1125,10 @@ async function buildComponents(ctx) {
     const f = F({ name, dir: 'H', wrap: true, gap: 32, p: 64, w: pw, cross: 'start', fill: 'background', stroke: 'border', radius: 32 });
     page.appendChild(f);
     size(f, false);
-    try { f.setExplicitVariableModeForCollection(sColl, modes[modeName]); }
-    catch (e) { warnings.push(name + ': không gán được mode (' + e.message + ')'); }
+    if (modes[modeName]) {
+      try { f.setExplicitVariableModeForCollection(sColl, modes[modeName]); }
+      catch (e) { warnings.push(name + ': không gán được mode (' + e.message + ')'); }
+    } else warnings.push(name + ': file chỉ có 1 mode -> preview này vẫn hiển thị màu Light');
     add(f, [await T('Preview · ' + modeName, S.h2, 'foreground', { name: 'Title' }), F({ name: 'Break', w: pw - 128, h: 1 })]);
     for (const item of CATALOG) {
       if (item.group === 'Building blocks' || !REG[item.name]) continue;

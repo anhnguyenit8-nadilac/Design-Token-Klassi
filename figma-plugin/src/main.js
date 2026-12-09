@@ -86,34 +86,62 @@ async function apply(data, opts) {
     setCodeSyntax(v, d.css);
   }
 
-  /* 2. SEMANTIC — Light / Dark, alias vào Global */
+  /* 2. SEMANTIC — Light / Dark, alias vào Global
+   *    Gói Figma Starter (Free) chỉ cho 1 mode / collection -> addMode lỗi "Limited to 1 modes only".
+   *    Khi đó: "Semantic" chỉ có mode Light (component bind vào đây), Dark ghi sang collection riêng "Semantic Dark". */
   const sColl = await getOrCreateCollection('Semantic');
-  const modes = ensureModes(sColl, ['Light', 'Dark']);
+  let modes, darkColl = null, darkMode = null;
+  try {
+    modes = ensureModes(sColl, ['Light', 'Dark']);
+  } catch (e) {
+    if (!/mode/i.test(String(e && e.message))) throw e;
+    modes = ensureModes(sColl, ['Light']);
+    darkColl = await getOrCreateCollection('Semantic Dark');
+    darkMode = ensureModes(darkColl, ['Dark']).Dark;
+    warnings.push('Gói Figma hiện tại chỉ cho 1 mode / collection: Dark được ghi vào collection "Semantic Dark" ' +
+      '(không đổi mode Light/Dark trên layer được). Nâng lên gói Professional để có 2 mode trong "Semantic".');
+  }
   const sVars = await collectionVariables(sColl);
+  const dVars = darkColl ? await collectionVariables(darkColl) : null;
+
+  const setMode = (v, modeId, val, label) => {
+    if (isHex(val)) { v.setValueForMode(modeId, hexToRgba(val)); return; }
+    const target = gVars[val];
+    if (!target) { warnings.push(label + ' -> không tìm thấy ' + val); return; }
+    v.setValueForMode(modeId, figma.variables.createVariableAlias(target));
+    aliased++;
+  };
+  const upsert = (coll, map, name, kind) => {
+    let v = map[name];
+    if (v && v.resolvedType !== kind) { warnings.push(name + ': sai kiểu (' + v.resolvedType + '), bỏ qua'); return null; }
+    if (!v) { v = figma.variables.createVariable(name, coll, kind); map[name] = v; created++; }
+    else updated++;
+    return v;
+  };
 
   for (const name in data.semantic) {
     const d = data.semantic[name];
-    let v = sVars[name];
-    if (v && v.resolvedType !== d.kind) { warnings.push(name + ': sai kiểu (' + v.resolvedType + '), bỏ qua'); continue; }
-    if (!v) { v = figma.variables.createVariable(name, sColl, d.kind); sVars[name] = v; created++; }
-    else updated++;
-
-    for (const mode of ['Light', 'Dark']) {
-      const val = d[mode.toLowerCase()];
-      if (isHex(val)) { v.setValueForMode(modes[mode], hexToRgba(val)); continue; }
-      const target = gVars[val];
-      if (!target) { warnings.push(name + ' (' + mode + ') -> không tìm thấy ' + val); continue; }
-      v.setValueForMode(modes[mode], figma.variables.createVariableAlias(target));
-      aliased++;
-    }
+    const v = upsert(sColl, sVars, name, d.kind);
+    if (!v) continue;
+    setMode(v, modes.Light, d.light, name + ' (Light)');
+    if (modes.Dark) setMode(v, modes.Dark, d.dark, name + ' (Dark)');
     v.scopes = ['ALL_SCOPES'];
     setCodeSyntax(v, d.css);
+
+    if (darkColl) {
+      const dv = upsert(darkColl, dVars, name, d.kind);
+      if (!dv) continue;
+      setMode(dv, darkMode, d.dark, name + ' (Dark)');
+      dv.scopes = ['ALL_SCOPES'];
+      setCodeSyntax(dv, d.css);
+    }
   }
 
   /* 3. dọn biến không còn trong preset (tuỳ chọn) */
   if (opts && opts.prune) {
     // Semantic trước để không còn alias trỏ vào Global bị xoá
     for (const name in sVars) if (!data.semantic[name]) { sVars[name].remove(); removed++; }
+    if (dVars) for (const name in dVars) if (!data.semantic[name]) { dVars[name].remove(); removed++; }
     for (const name in gVars) if (!data.primitives[name]) { gVars[name].remove(); removed++; }
   }
 
